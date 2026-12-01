@@ -6,7 +6,7 @@ import math
 import time
 
 import machine
-from presto import Presto
+from presto import Buzzer, Presto
 from qwstpad import ADDRESSES, QwSTPad
 
 presto = Presto(ambient_light=False)
@@ -18,6 +18,40 @@ ink, sky, grass, leaves, bark, pink, blush, cream, stone, mud, gold = [
         (114, 69, 48), (255, 131, 175), (203, 72, 124), (255, 234, 192),
         (109, 111, 124), (123, 78, 40), (245, 183, 75))]
 screen.set_font("bitmap8")
+
+
+# Each effect has a priority and a sequence of (frequency, milliseconds) notes.
+SHOT = (1, ((420, 28), (235, 30)))
+SPLAT = (2, ((210, 35), (120, 55)))
+BURST = (3, ((740, 44), (510, 44), (330, 44), (160, 70)))
+CLEAR = (4, ((523, 75), (659, 75), (784, 140)))
+
+
+class Sound:
+    def __init__(self):
+        self.buzzer = Buzzer(43)
+        self.effect = None
+
+    def play(self, effect, now):
+        if self.effect and self.effect[0] > effect[0]:
+            return
+        self.effect = effect
+        self.index = 0
+        self.deadline = now
+        self.update(now)
+
+    def update(self, now):
+        if self.effect is None or time.ticks_diff(now, self.deadline) < 0:
+            return
+        notes = self.effect[1]
+        if self.index == len(notes):
+            self.buzzer.set_tone(-1)
+            self.effect = None
+            return
+        frequency, duration = notes[self.index]
+        self.buzzer.set_tone(frequency, 0.20)
+        self.deadline = time.ticks_add(now, duration)
+        self.index += 1
 
 
 def dot(x, y, radius, colour):
@@ -99,6 +133,7 @@ def hedgehog(x):
 
 
 def run():
+    sound = Sound()
     mode = "ready"
     wave = 1
     x = 120
@@ -108,6 +143,7 @@ def run():
         now = time.ticks_ms()
         dt = min(0.05, time.ticks_diff(now, last) / 1000)
         last = now
+        sound.update(now)
         buttons = pad.read_buttons()
         if buttons["-"]:
             machine.reset()
@@ -127,6 +163,7 @@ def run():
             cooldown -= dt
             if buttons["A"] and cooldown <= 0:
                 shots.append([x, 187])
+                sound.play(SHOT, now)
                 cooldown = 0.22
             fx = int(120 + 88 * math.sin(t * 0.85))
             fy = int(44 + 11 * math.sin(t * 3))
@@ -148,6 +185,7 @@ def run():
                     bx, by = ball
                     dot(bx, by, 3, mud)
                     if balls is shots and sack and abs(bx - fx) < 13 and abs(by - fy - 13) < 13:
+                        sound.play(BURST, now)
                         sack = False
                         balls.remove(ball)
                         for lane in range(8, 240, 12):
@@ -156,6 +194,7 @@ def run():
                     for target in targets:
                         tx, ty = location(target, t)
                         if abs(bx - tx) <= 10 and abs(by - ty) <= 10:
+                            sound.play(SPLAT, now)
                             targets.remove(target)
                             balls.remove(ball)
                             splats.append([tx, ty, 0.25])
@@ -175,6 +214,7 @@ def run():
                 if splash[2] <= 0:
                     splats.remove(splash)
             if not targets:
+                sound.play(CLEAR, now)
                 mode = "clear"
                 advance_at = time.ticks_add(now, 1500)
         hedgehog(int(x))
