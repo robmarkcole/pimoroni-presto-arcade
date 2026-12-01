@@ -8,7 +8,7 @@ over I2C.
 
 ## Games
 
-- **Hedgehog Mudball** — use L/R to move and A to fire. Clear three pink creatures, then face larger waves, bursting mud sacks and cheeky cave dwellers. Press + to start each wave and - to return.
+- **Hedgehog Mudball** — use L/R to move and A to fire. Clear three pink creatures, then face larger waves, bursting mud sacks and cheeky cave dwellers. Play starts immediately and the next wave begins automatically. Press - to return to the arcade.
 
 - **[Road Riot](https://robmarkcole.github.io/pimoroni-presto-arcade/games/road-riot.html)** — automatically accelerate through three motorcycle races, steer around traffic and punch rival riders with the right-hand buttons.
 - **[Duck Kart Rally](https://robmarkcole.github.io/pimoroni-presto-arcade/games/duck-kart-rally.html)** — steer a duck kart through boosts, coins and rocky tracks.

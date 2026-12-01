@@ -99,10 +99,10 @@ def hedgehog(x):
 
 
 def run():
-    mode = "title"
+    mode = "ready"
     wave = 1
     x = 120
-    previous = pad.read_buttons()
+    advance_at = time.ticks_ms()
     last = time.ticks_ms()
     while True:
         now = time.ticks_ms()
@@ -111,7 +111,7 @@ def run():
         buttons = pad.read_buttons()
         if buttons["-"]:
             machine.reset()
-        if mode != "play" and buttons["+"] and not previous["+"]:
+        if mode != "play" and time.ticks_diff(now, advance_at) >= 0:
             if mode == "clear":
                 wave += 1
             targets = targets_for(wave)
@@ -120,7 +120,6 @@ def run():
             sack = wave >= 2
             t = cooldown = 0
             mode = "play"
-        previous = buttons
         scenery(wave)
         if mode == "play":
             t += dt
@@ -177,15 +176,18 @@ def run():
                     splats.remove(splash)
             if not targets:
                 mode = "clear"
+                advance_at = time.ticks_add(now, 1500)
         hedgehog(int(x))
         box(0, 0, 240, 18, ink)
         label("HEDGEHOG MUDBALL", 5, 5)
         label("Wave " + str(wave), 173, 5, gold)
-        if mode != "play":
+        if mode == "play":
+            label("L/R  Move     A  Fire mud", 22, 227, ink)
+        else:
             box(13, 77, 214, 82, ink)
-            label("Hedgehog Mudball" if mode == "title" else "Wave cleared!", 24, 86, gold, 2)
+            label("Wave cleared!", 24, 86, gold, 2)
             label("L/R  Move     A  Fire mud", 26, 112)
-            label("+  Start" if mode == "title" else "+  Next wave", 26, 134)
+            label("Next wave coming...", 26, 134)
         presto.update()
         time.sleep_ms(12)
 
