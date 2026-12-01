@@ -64,6 +64,12 @@ ART_BLUE = display.create_pen(45, 80, 190)
 
 
 GAME_ICON_ART = {
+    "hedgehog_mudball.py": (
+        (".....KK....", ".....KK....", ".....CC....", "..K.KCC.K..",
+         ".KKKKCCKK..", "KKSSSSSS...", ".KSSSSSKSS.", "..SSSSSSSK.",
+         "...KK.KK..."),
+        {"K": ART_GREEN_DARK, "C": ART_CYAN, "S": ART_SKIN},
+    ),
     "road_riot.py": (
         (
             "....WWW....",
@@ -443,6 +449,7 @@ class Application:
 # Only games belong in the arcade carousel. Keeping this list explicit prevents
 # utility scripts and hardware demos copied to the board from appearing here.
 GAME_FILES = (
+    "hedgehog_mudball.py",
     "road_riot.py",
     "duck_kart_rally.py",
     "find_your_best_friend.py",
