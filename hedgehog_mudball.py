@@ -120,16 +120,26 @@ def creature(x, y, kind):
         dot(x, y + 3, 2, blush)
 
 
-def hedgehog(x):
+def hedgehog(x, y):
     for dx, dy in ((-9, 0), (-7, -5), (-3, -8), (2, -8), (6, -5)):
-        dot(x + dx, 211 + dy, 4, ink)
-    dot(x - 2, 212, 9, bark)
-    dot(x + 6, 213, 6, cream)
-    dot(x + 12, 214, 2, ink)
-    dot(x + 7, 211, 1, ink)
-    box(x - 4, 188, 8, 20, stone)
-    box(x - 6, 187, 12, 5, ink)
-    dot(x, 207, 5, gold)
+        dot(x + dx, y - 1 + dy, 4, ink)
+    dot(x - 2, y, 9, bark)
+    dot(x + 6, y + 1, 6, cream)
+    dot(x + 12, y + 2, 2, ink)
+    dot(x + 7, y - 1, 1, ink)
+    box(x - 4, y - 24, 8, 20, stone)
+    box(x - 6, y - 25, 12, 5, ink)
+    dot(x, y - 5, 5, gold)
+
+
+def little_person(x, y):
+    dot(x, y - 6, 4, cream)
+    box(x - 4, y - 10, 8, 3, gold)
+    box(x - 3, y - 2, 7, 7, blush)
+    box(x - 7, y, 5, 2, cream)
+    box(x + 3, y, 5, 2, cream)
+    box(x - 3, y + 5, 2, 3, ink)
+    box(x + 2, y + 5, 2, 3, ink)
 
 
 def run():
@@ -137,6 +147,10 @@ def run():
     mode = "ready"
     wave = 1
     x = 120
+    y = 212.0
+    flying = False
+    run_left = None
+    tag_ready = 0
     advance_at = time.ticks_ms()
     last = time.ticks_ms()
     while True:
@@ -156,13 +170,32 @@ def run():
             sack = wave >= 2
             t = cooldown = 0
             mode = "play"
+            tag_ready = 1.0
         scenery(wave)
         if mode == "play":
             t += dt
+            old_x = x
             x = max(12, min(227, x + (int(buttons["R"]) - int(buttons["L"])) * dt * 142))
+            if run_left is not None and y >= 212:
+                run_left -= abs(x - old_x)
+                if run_left <= 0:
+                    flying = True
+                    run_left = None
+                    tag_ready = t + 1.0
+            hover_y = 192 + 3 * math.sin(t * 3)
+            if flying:
+                y += max(-85 * dt, min(85 * dt, hover_y - y))
+                dot(int(x) - 7, int(y) + 11, 2, gold)
+                dot(int(x) + 3, int(y) + 14, 1, cream)
+            else:
+                y = min(212, y + 100 * dt)
+            person_x = int(120 + 105 * math.cos(t * 1.25))
+            little_person(person_x, 192)
+            if flying and t >= tag_ready and abs(x - person_x) < 13 and abs(y - 192) < 10:
+                flying = False
             cooldown -= dt
             if buttons["A"] and cooldown <= 0:
-                shots.append([x, 187])
+                shots.append([x, y - 25])
                 sound.play(SHOT, now)
                 cooldown = 0.22
             fx = int(120 + 88 * math.sin(t * 0.85))
@@ -195,6 +228,8 @@ def run():
                         tx, ty = location(target, t)
                         if abs(bx - tx) <= 10 and abs(by - ty) <= 10:
                             sound.play(SPLAT, now)
+                            if not flying and run_left is None:
+                                run_left = 36
                             targets.remove(target)
                             balls.remove(ball)
                             splats.append([tx, ty, 0.25])
@@ -217,12 +252,21 @@ def run():
                 sound.play(CLEAR, now)
                 mode = "clear"
                 advance_at = time.ticks_add(now, 1500)
-        hedgehog(int(x))
+        if mode == "play" and not flying and y >= 212:
+            stride = int(t * 12) % 2 if x != old_x else 0
+            box(int(x) - 5 - stride, 218, 4, 3, ink)
+            box(int(x) + 2 + stride, 218, 4, 3, ink)
+        hedgehog(int(x), int(y))
         box(0, 0, 240, 18, ink)
         label("HEDGEHOG MUDBALL", 5, 5)
         label("Wave " + str(wave), 173, 5, gold)
         if mode == "play":
-            label("L/R  Move     A  Fire mud", 22, 227, ink)
+            if run_left is not None:
+                label("Keep running to fly!", 22, 227, ink)
+            elif flying:
+                label("Flying! Dodge the tagger", 22, 227, ink)
+            else:
+                label("L/R Run   A Splat to charge", 15, 227, ink)
         else:
             box(13, 77, 214, 82, ink)
             label("Wave cleared!", 24, 86, gold, 2)
