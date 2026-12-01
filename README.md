@@ -8,7 +8,7 @@ over I2C.
 
 ## Games
 
-- **[Hedgehog Mudball](https://robmarkcole.github.io/pimoroni-presto-arcade/games/hedgehog-mudball.html)** — use L/R to move and A to fire. Start on foot, shoot a pink creature and keep running to take off. If the little person tags you, repeat the run-up to fly again. Clear three pink creatures, then face larger waves, bursting mud sacks and cheeky cave dwellers. Play starts immediately and the next wave begins automatically. Listen for the cannon pop, target splat, sack burst and wave-clear tune. Press - to return to the arcade.
+- **[Hedgehog Mudball](https://robmarkcole.github.io/pimoroni-presto-arcade/games/hedgehog-mudball.html)** — chase shield-carrying pink runners through a scrolling wood. Hold A to fire and press B to jump onto a trampoline. Splat an unshielded creature during the bounce, then land to fly. A jumping tag sends you down. Waves start automatically, and − returns to the arcade.
 - **[Road Riot](https://robmarkcole.github.io/pimoroni-presto-arcade/games/road-riot.html)** — automatically accelerate through three motorcycle races, steer around traffic and punch rival riders with the right-hand buttons.
 - **[Duck Kart Rally](https://robmarkcole.github.io/pimoroni-presto-arcade/games/duck-kart-rally.html)** — steer a duck kart through boosts, coins and rocky tracks.
 - **[Find Your Best Friend](https://robmarkcole.github.io/pimoroni-presto-arcade/games/find-your-best-friend.html)** — catch a monster, search the doors and rescue your friend.

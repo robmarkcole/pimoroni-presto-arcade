@@ -81,29 +81,38 @@ def targets_for(wave):
     return targets
 
 
-def location(target, t):
-    x, y, kind = target
+def location(target, distance):
+    seed, height, kind = target
     if kind == "walker":
-        return int(x + 11 * math.sin(t * 2 + y)), int(y + 3 * math.sin(t * 4 + x))
-    return x, int(y + 2 * math.sin(t * 3))
+        # Runners move forward more slowly than the scrolling ground.
+        return int((seed + 140 - distance * 0.32) % 280) - 12, 203 + int(2 * math.sin(distance / 4 + seed))
+    cave_x = int((230 - distance + 44) % 360) - 44
+    return cave_x + (0 if kind == "head" else 19), (167 if kind == "head" else 194)
 
 
-def scenery(wave):
+def shield_up(target, t):
+    return target[2] == "walker" and (t + target[0] * 0.07) % 2.8 < 1.0
+
+
+def scenery(wave, distance):
     screen.set_pen(sky)
     screen.clear()
     dot(207, 43, 16, cream)
     box(0, 145, 240, 95, grass)
+    for i in range(8):
+        box((i * 34 - int(distance)) % 272 - 8, 219, 8, 2, leaves)
     if wave >= 2:
-        for x, y in ((14, 68), (220, 64), (69, 57)):
-            box(x - 5, y, 10, 85, bark)
-            dot(x, y, 25, leaves)
-            dot(x - 10, y - 7, 15, grass)
+        for offset in (20, 98, 230):
+            x = int((offset - distance * 0.55) % 290) - 25
+            box(x - 5, 74, 10, 80, bark)
+            dot(x, 68, 25, leaves)
+            dot(x - 10, 61, 15, grass)
     if wave >= 3:
-        dot(194, 145, 36, stone)
-        box(158, 145, 73, 9, stone)
-        dot(202, 144, 16, ink)
-        box(186, 144, 33, 10, ink)
-        dot(183, 114, 9, ink)
+        cx, cy = location((0, 0, "head"), distance)
+        dot(cx + 8, 200, 34, stone)
+        box(cx - 26, 200, 68, 8, stone)
+        dot(cx + 19, 199, 13, ink)
+        dot(cx, cy + 5, 8, ink)
 
 
 def creature(x, y, kind):
@@ -127,9 +136,9 @@ def hedgehog(x, y):
     dot(x + 6, y + 1, 6, cream)
     dot(x + 12, y + 2, 2, ink)
     dot(x + 7, y - 1, 1, ink)
-    box(x - 4, y - 24, 8, 20, stone)
-    box(x - 6, y - 25, 12, 5, ink)
-    dot(x, y - 5, 5, gold)
+    box(x + 3, y - 7, 17, 5, stone)
+    box(x + 17, y - 8, 4, 7, ink)
+    dot(x + 3, y - 4, 4, gold)
 
 
 def little_person(x, y):
@@ -146,11 +155,12 @@ def run():
     sound = Sound()
     mode = "ready"
     wave = 1
-    x = 120
+    x = 46
     y = 212.0
     flying = False
-    run_left = None
-    tag_ready = 0
+    velocity = distance = 0.0
+    bounced = charged = jump_held = False
+    jump_id = 0
     advance_at = time.ticks_ms()
     last = time.ticks_ms()
     while True:
@@ -171,33 +181,46 @@ def run():
             t = cooldown = 0
             mode = "play"
             tag_ready = 1.0
-        scenery(wave)
+        scenery(wave, distance)
         if mode == "play":
             t += dt
-            old_x = x
-            x = max(12, min(227, x + (int(buttons["R"]) - int(buttons["L"])) * dt * 142))
-            if run_left is not None and y >= 212:
-                run_left -= abs(x - old_x)
-                if run_left <= 0:
-                    flying = True
-                    run_left = None
-                    tag_ready = t + 1.0
-            hover_y = 192 + 3 * math.sin(t * 3)
+            distance = (distance + dt * 58) % 252000
+            x = max(25, min(96, x + (int(buttons["R"]) - int(buttons["L"])) * dt * 85))
+            spring_x = int((152 - distance + 24) % 245) - 24
+            box(spring_x - 15, 205, 31, 4, ink)
+            box(spring_x - 16, 202, 33, 3, gold)
+            for leg in (-12, 10):
+                box(spring_x + leg, 209, 3, 9, stone)
+            if buttons["B"] and not jump_held and y >= 212 and not flying:
+                velocity = -190
+                jump_id += 1
+            jump_held = buttons["B"]
             if flying:
-                y += max(-85 * dt, min(85 * dt, hover_y - y))
-                dot(int(x) - 7, int(y) + 11, 2, gold)
-                dot(int(x) + 3, int(y) + 14, 1, cream)
+                y += max(-150 * dt, min(150 * dt, 154 + 3 * math.sin(t * 3) - y))
+                dot(x - 8, y + 9, 2, gold)
             else:
-                y = min(212, y + 100 * dt)
-            person_x = int(120 + 105 * math.cos(t * 1.25))
-            little_person(person_x, 192)
-            if flying and t >= tag_ready and abs(x - person_x) < 13 and abs(y - 192) < 10:
+                old_y = y
+                velocity += 560 * dt
+                y += velocity * dt
+                if old_y <= 194 <= y and abs(x - spring_x) < 20 and not charged:
+                    velocity = -295
+                    y = 194
+                    bounced = True
+                if y >= 212 or (charged and old_y <= 194 <= y and abs(x - spring_x) < 20):
+                    y = min(y, 212)
+                    velocity = 0
+                    flying = charged
+                    if flying:
+                        tag_ready = t + 0.7
+                    bounced = charged = False
+            person_x = int((245 - distance * 1.05) % 295) - 20
+            person_y = 208 - int(62 * max(0, math.sin(t * 2.3)))
+            little_person(person_x, person_y)
+            if flying and t >= tag_ready and person_y < 198 and abs(x - person_x) < 13 and abs(y - person_y) < 13:
                 flying = False
+                velocity = 60
+                jump_id += 1
             cooldown -= dt
-            if buttons["A"] and cooldown <= 0:
-                shots.append([x, y - 25])
-                sound.play(SHOT, now)
-                cooldown = 0.22
             fx = int(120 + 88 * math.sin(t * 0.85))
             fy = int(44 + 11 * math.sin(t * 3))
             if wave >= 2:
@@ -209,27 +232,50 @@ def run():
                 if sack:
                     dot(fx, fy + 13, 10, mud)
                     box(fx - 5, fy + 4, 10, 3, gold)
+            aim_x, aim_y = 260, y - 4
             for target in targets:
-                tx, ty = location(target, t)
+                tx, ty = location(target, distance)
                 creature(tx, ty, target[2])
-            for balls, speed in ((shots, -190), (rain, 120)):
+                if target[2] == "walker":
+                    stride = int(t * 10 + target[0]) % 2
+                    box(tx - 5 - stride, ty + 6, 4, 3, ink)
+                    box(tx + 3 + stride, ty + 6, 4, 3, ink)
+                    if shield_up(target, t):
+                        box(tx - 12, ty - 10, 5, 20, stone)
+                        box(tx - 13, ty - 6, 2, 12, gold)
+                if x + 20 < tx < aim_x:
+                    aim_x, aim_y = tx, ty
+            if buttons["A"] and cooldown <= 0:
+                if buttons["U"] and sack:
+                    aim_x, aim_y = fx, fy + 13
+                dx, dy = aim_x - (x + 18), aim_y - (y - 4)
+                length = max(1, math.sqrt(dx * dx + dy * dy))
+                shots.append([x + 18, y - 4, 240 * dx / length, 240 * dy / length,
+                              jump_id if bounced else -1])
+                sound.play(SHOT, now)
+                cooldown = 0.22
+            for balls in (shots, rain):
                 for ball in balls[:]:
-                    ball[1] += speed * dt
-                    bx, by = ball
+                    ball[0] += ball[2] * dt
+                    ball[1] += ball[3] * dt
+                    bx, by = ball[:2]
                     dot(bx, by, 3, mud)
                     if balls is shots and sack and abs(bx - fx) < 13 and abs(by - fy - 13) < 13:
                         sound.play(BURST, now)
                         sack = False
                         balls.remove(ball)
                         for lane in range(8, 240, 12):
-                            rain.append([lane, fy + 14 - abs(lane - fx) // 5])
+                            rain.append([lane, fy + 14 - abs(lane - fx) // 5, 0, 120, -1])
                         continue
                     for target in targets:
-                        tx, ty = location(target, t)
+                        tx, ty = location(target, distance)
                         if abs(bx - tx) <= 10 and abs(by - ty) <= 10:
+                            if shield_up(target, t):
+                                balls.remove(ball)
+                                break
                             sound.play(SPLAT, now)
-                            if not flying and run_left is None:
-                                run_left = 36
+                            if bounced and ball[4] == jump_id:
+                                charged = True
                             targets.remove(target)
                             balls.remove(ball)
                             splats.append([tx, ty, 0.25])
@@ -238,7 +284,7 @@ def run():
                                 reserve -= 1
                             break
                     else:
-                        if by < 17 or by > 218:
+                        if by < 17 or by > 220 or bx < -4 or bx > 244:
                             balls.remove(ball)
             for splash in splats[:]:
                 sx, sy, ttl = splash
@@ -253,7 +299,7 @@ def run():
                 mode = "clear"
                 advance_at = time.ticks_add(now, 1500)
         if mode == "play" and not flying and y >= 212:
-            stride = int(t * 12) % 2 if x != old_x else 0
+            stride = int(t * 12) % 2
             box(int(x) - 5 - stride, 218, 4, 3, ink)
             box(int(x) + 2 + stride, 218, 4, 3, ink)
         hedgehog(int(x), int(y))
@@ -261,16 +307,18 @@ def run():
         label("HEDGEHOG MUDBALL", 5, 5)
         label("Wave " + str(wave), 173, 5, gold)
         if mode == "play":
-            if run_left is not None:
-                label("Keep running to fly!", 22, 227, ink)
+            if charged:
+                label("Land to fly!", 22, 227, ink)
+            elif bounced:
+                label("A  Splat a runner now!", 22, 227, ink)
             elif flying:
                 label("Flying! Dodge the tagger", 22, 227, ink)
             else:
-                label("L/R Run   A Splat to charge", 15, 227, ink)
+                label("B Jump on pad   A Shoot", 15, 227, ink)
         else:
             box(13, 77, 214, 82, ink)
             label("Wave cleared!", 24, 86, gold, 2)
-            label("L/R  Move     A  Fire mud", 26, 112)
+            label("B Jump    A Fire mud", 26, 112)
             label("Next wave coming...", 26, 134)
         presto.update()
         time.sleep_ms(12)
