@@ -1,6 +1,6 @@
 # Pimoroni Presto Arcade
 
-A touch-driven arcade carousel for [Pimoroni Presto](https://shop.pimoroni.com/products/presto),
+A touchscreen and keypad arcade carousel for [Pimoroni Presto](https://shop.pimoroni.com/products/presto),
 with every game controlled by a compact [Qw/ST Pad](https://shop.pimoroni.com/products/qwst-pad?variant=53514400596347)
 over I2C.
 
@@ -53,8 +53,9 @@ provides:
 
 This project uses the default address `0x21` on I2C 0, with SDA on Presto
 GPIO 40 and SCL on GPIO 41. The pad connects directly to Presto with a 4-pin
-JST-SH Qw/ST cable, with no soldering required. The touchscreen selects games
-from the carousel; the Qw/ST Pad handles gameplay. `+` starts or restarts and
+JST-SH Qw/ST cable, with no soldering required. In the carousel, press `L`
+or `R` to browse and `A` or `+` to launch the highlighted game. You can also
+swipe and tap the touchscreen. During gameplay, `+` starts or restarts and
 `-` returns to the carousel.
 
 ## Install
