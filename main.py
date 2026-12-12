@@ -465,6 +465,48 @@ GAME_FILES = (
 files = os.listdir()
 icons = [Application(60, 60, file) for file in GAME_FILES if file in files]
 
+# The touchscreen remains available while a disconnected pad is retried.
+try:
+    from qwstpad import QwSTPad
+except ImportError:
+    QwSTPad = None
+
+
+class MenuPad:
+    def __init__(self):
+        self.pad = None
+        self.retry_at = time.ticks_ms()
+        self.previous = None
+
+    def poll(self):
+        if QwSTPad is None:
+            return 0, False
+        now = time.ticks_ms()
+        try:
+            if self.pad is None:
+                if time.ticks_diff(now, self.retry_at) < 0:
+                    return 0, False
+                self.pad = QwSTPad(machine.I2C(0, sda=40, scl=41), 0x21)
+            buttons = self.pad.read_buttons()
+        except OSError:
+            self.pad = None
+            self.previous = None
+            self.retry_at = time.ticks_add(now, 1000)
+            return 0, False
+
+        # The driver mutates its button dictionary on the next read.
+        current = (buttons["L"], buttons["R"], buttons["A"] or buttons["+"])
+        previous = self.previous
+        self.previous = current
+        if previous is None:
+            return 0, False
+        left = current[0] and not previous[0]
+        right = current[1] and not previous[1]
+        return int(right) - int(left), current[2] and not previous[2]
+
+
+menu_pad = MenuPad()
+
 # Take a local reference to touch for a tiny performance boost
 touch = presto.touch
 
@@ -489,14 +531,7 @@ while True:
         tap = True
 
     elif touch.state:
-        # Get the duration of the touch in milliseconds
-        touch_ms = time.ticks_ms() - touch_start_time
-
-        # Get the x distance between the touch start and current touch
         touch_dist = touch_start_x - touch.x
-
-        # Calculate the touch speed, speed = distance / time
-        touch_speed = touch_dist / touch_ms
 
         # Any movement should cancel our tap action
         if abs(touch_dist) > 4:
@@ -522,6 +557,13 @@ while True:
     move_angle %= 2 * math.pi  # Wrap at 360 degrees (in radians)
     move *= friction           # Apply friction, this will slowly decrease "move" when there's no touch, to slow the spin down
 
+    step, launch_pressed = menu_pad.poll()
+    if step and not touch.state and not tap:
+        spacing = 2 * math.pi / len(icons)
+        front = -int(move_angle / spacing + 0.5) % len(icons)
+        move_angle = (-(front + step) % len(icons)) * spacing
+        move = 0
+
     # Pre-calculate the scales and angles for sorting.
     for icon in icons:
         icon.update(move_angle)
@@ -537,6 +579,9 @@ while True:
     # Draw the front-most selected icons, True == selected
     front_most_icon = sorted_icons[-1]
     front_most_icon.draw(True)
+
+    if launch_pressed and not touch.state and not tap:
+        front_most_icon.launch()
 
     if tap and not touch.state:
         tap = False
