@@ -8,6 +8,7 @@ over I2C.
 
 ## Games
 
+- **[Spaghetti Escape](https://robmarkcole.github.io/pimoroni-presto-arcade/games/spaghetti-escape.html)** — tap A when the shield cue appears, then use the directional pad to escape ten black holes without a shield.
 - **[Road Riot](https://robmarkcole.github.io/pimoroni-presto-arcade/games/road-riot.html)** — automatically accelerate through three motorcycle races, steer around traffic and punch rival riders with the right-hand buttons.
 - **[Duck Kart Rally](https://robmarkcole.github.io/pimoroni-presto-arcade/games/duck-kart-rally.html)** — steer a duck kart through boosts, coins and rocky tracks.
 - **[Find Your Best Friend](https://robmarkcole.github.io/pimoroni-presto-arcade/games/find-your-best-friend.html)** — catch a monster, search the doors and rescue your friend.
@@ -66,7 +67,7 @@ The `-with-filesystem` bundle includes the carousel's
 Awesome Game. With Presto connected over USB and `mpremote` available:
 
 ```sh
-mpremote cp main.py road_riot.py awesome_game.py random_maze.py frogger.py ogre_smash.py \
+mpremote cp main.py spaghetti_escape.py road_riot.py awesome_game.py random_maze.py frogger.py ogre_smash.py \
   zombie_escape.py rainbow_barrage.py fly_smash.py find_your_best_friend.py \
   duck_kart_rally.py :
 mpremote reset
