@@ -8,6 +8,7 @@ over I2C.
 
 ## Games
 
+- **[Sword Quest – Black Hole Battle](https://robmarkcole.github.io/pimoroni-presto-arcade/games/sword-quest.html)** — dig for six swords, jump on ten launch buttons, then battle a boss and a swarm.
 - **[Hedgehog Mudball](https://robmarkcole.github.io/pimoroni-presto-arcade/games/hedgehog-mudball.html)** — chase shield-carrying pink runners through a scrolling wood. Hold A to fire and press B to jump onto a trampoline. Splat an unshielded creature during the bounce, then land to fly. A jumping tag sends you down. Waves start automatically, and − returns to the arcade.
 - **[Spaghetti Escape](https://robmarkcole.github.io/pimoroni-presto-arcade/games/spaghetti-escape.html)** — tap A when the shield cue appears, then use the directional pad to escape ten black holes without a shield.
 - **[Road Riot](https://robmarkcole.github.io/pimoroni-presto-arcade/games/road-riot.html)** — automatically accelerate through three motorcycle races, steer around traffic and punch rival riders with the right-hand buttons.
@@ -69,7 +70,7 @@ The `-with-filesystem` bundle includes the carousel's
 Awesome Game. With Presto connected over USB and `mpremote` available:
 
 ```sh
-mpremote cp main.py hedgehog_mudball.py spaghetti_escape.py road_riot.py awesome_game.py random_maze.py frogger.py ogre_smash.py \
+mpremote cp main.py sword_quest.py hedgehog_mudball.py spaghetti_escape.py road_riot.py awesome_game.py random_maze.py frogger.py ogre_smash.py \
   zombie_escape.py rainbow_barrage.py fly_smash.py find_your_best_friend.py \
   duck_kart_rally.py :
 mpremote reset
