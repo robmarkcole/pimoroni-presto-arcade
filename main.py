@@ -70,6 +70,12 @@ GAME_ICON_ART = {
          ".OYKKKKKYO.", "..OOYYYOO..", "....OOO...."),
         {"O": ART_ORANGE, "Y": ART_YELLOW, "K": BLACK},
     ),
+    "hedgehog_mudball.py": (
+        (".....KK....", ".....KK....", ".....CC....", "..K.KCC.K..",
+         ".KKKKCCKK..", "KKSSSSSS...", ".KSSSSSKSS.", "..SSSSSSSK.",
+         "...KK.KK..."),
+        {"K": ART_GREEN_DARK, "C": ART_CYAN, "S": ART_SKIN},
+    ),
     "road_riot.py": (
         (
             "....WWW....",
@@ -450,6 +456,7 @@ class Application:
 # utility scripts and hardware demos copied to the board from appearing here.
 GAME_FILES = (
     "spaghetti_escape.py",
+    "hedgehog_mudball.py",
     "road_riot.py",
     "duck_kart_rally.py",
     "find_your_best_friend.py",
