@@ -64,6 +64,12 @@ ART_BLUE = display.create_pen(45, 80, 190)
 
 
 GAME_ICON_ART = {
+    "spaghetti_escape.py": (
+        ("....OOO....", "..OOYYYOO..", ".OYKKKKKYO.", ".OKKKKKKKO.",
+         ".YKKKKKYYYY", "OOOYYYYYOOO", "YYYYKKKKKY.", ".OKKKKKKKO.",
+         ".OYKKKKKYO.", "..OOYYYOO..", "....OOO...."),
+        {"O": ART_ORANGE, "Y": ART_YELLOW, "K": BLACK},
+    ),
     "road_riot.py": (
         (
             "....WWW....",
@@ -443,6 +449,7 @@ class Application:
 # Only games belong in the arcade carousel. Keeping this list explicit prevents
 # utility scripts and hardware demos copied to the board from appearing here.
 GAME_FILES = (
+    "spaghetti_escape.py",
     "road_riot.py",
     "duck_kart_rally.py",
     "find_your_best_friend.py",
